@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<employees department="Engineering" fiscal_year="2026">
+  <metadata>
+    <organization>テックソリューションズ株式会社</organization>
+    <division>第一開発部</division>
+    <headcount>6</headcount>
+  </metadata>
+
+  <employee id="E004" type="engineer">
+    <name>林 由香</name>
+    <email>hayashi.yuka@techsolutions.co.jp</email>
+    <department>バックエンド開発チーム</department>
+    <salary currency="JPY">580000</salary>
+    <skills>
+      <skill level="expert">Java</skill>
+      <skill level="intermediate">Spring Boot</skill>
+      <skill level="beginner">Kubernetes</skill>
+    </skills>
+    <projects>
+      <project ref="PRJ-021">決済システム改修</project>
+    </projects>
+  </employee>
+
+  <employee id="E001" type="manager">
+    <name>田中 誠</name>
+    <email>tanaka.makoto@techsolutions.co.jp</email>
+    <department>第一開発部</department>
+    <salary currency="JPY">850000</salary>
+    <skills>
+      <skill level="expert">Project Management</skill>
+      <skill level="intermediate">Java</skill>
+      <skill level="intermediate">AWS</skill>
+    </skills>
+    <projects>
+      <project ref="PRJ-021">決済システム改修</project>
+      <project ref="PRJ-022">モバイルアプリ開発</project>
+    </projects>
+  </employee>
+
+  <employee id="E006" type="analyst">
+    <name>中島 あい</name>
+    <email>nakajima.ai@techsolutions.co.jp</email>
+    <department>データ分析チーム</department>
+    <salary currency="JPY">620000</salary>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="expert">SQL</skill>
+      <skill level="intermediate">Tableau</skill>
+    </skills>
+    <projects>
+      <project ref="PRJ-023">データ分析基盤構築</project>
+    </projects>
+  </employee>
+
+  <employee id="E002" type="lead">
+    <name>佐藤 美咲</name>
+    <email>sato.misaki@techsolutions.co.jp</email>
+    <department>フロントエンド開発チーム</department>
+    <salary currency="JPY">720000</salary>
+    <skills>
+      <skill level="expert">TypeScript</skill>
+      <skill level="expert">React</skill>
+      <skill level="intermediate">Vue.js</skill>
+    </skills>
+    <projects>
+      <project ref="PRJ-022">モバイルアプリ開発</project>
+    </projects>
+  </employee>
+
+  <employee id="E005" type="designer">
+    <name>木村 拓哉</name>
+    <email>kimura.takuya@techsolutions.co.jp</email>
+    <department>UXデザインチーム</department>
+    <salary currency="JPY">600000</salary>
+    <skills>
+      <skill level="expert">Figma</skill>
+      <skill level="expert">Adobe XD</skill>
+      <skill level="intermediate">HTML/CSS</skill>
+    </skills>
+    <projects>
+      <project ref="PRJ-022">モバイルアプリ開発</project>
+    </projects>
+  </employee>
+
+  <employee id="E003" type="engineer">
+    <name>山本 健</name>
+    <email>yamamoto.ken@techsolutions.co.jp</email>
+    <department>バックエンド開発チーム</department>
+    <salary currency="JPY">650000</salary>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="intermediate">Docker</skill>
+      <skill level="intermediate">PostgreSQL</skill>
+    </skills>
+    <projects>
+      <project ref="PRJ-023">データ分析基盤構築</project>
+    </projects>
+  </employee>
+
+</employees>

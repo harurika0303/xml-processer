@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<event_schedule organization="DevCircle Japan" fiscal_year="2026">
+  <metadata>
+    <coordinator>松本 さくら</coordinator>
+    <event_count>4</event_count>
+  </metadata>
+
+  <event id="EVT-002" type="workshop">
+    <title>セキュリティエンジニアリング集中講座</title>
+    <venue>渋谷ヒカリエカンファレンス Room 5F-B</venue>
+    <capacity>80</capacity>
+    <date>
+      <start>2026-04-15</start>
+      <end>2026-04-15</end>
+    </date>
+    <fee currency="JPY">15000</fee>
+    <sessions>
+      <session time="09:30">OWASP Top10 最新動向</session>
+      <session time="11:00">CTF形式ハンズオン演習</session>
+      <session time="14:00">インシデント対応シミュレーション</session>
+    </sessions>
+  </event>
+
+  <event id="EVT-001" type="conference">
+    <title>Spring Developer Summit 2026</title>
+    <venue>東京国際フォーラム ホールA</venue>
+    <capacity>500</capacity>
+    <date>
+      <start>2026-03-20</start>
+      <end>2026-03-21</end>
+    </date>
+    <fee currency="JPY">5000</fee>
+    <sessions>
+      <session time="10:00">基調講演：AIとソフトウェア開発の未来</session>
+      <session time="13:00">ハンズオン：Kubernetes入門</session>
+      <session time="15:30">パネルディスカッション：OSS戦略</session>
+    </sessions>
+  </event>
+
+  <event id="EVT-004" type="meetup">
+    <title>Cloud Native Osaka Meetup #12</title>
+    <venue>大阪イノベーションハブ ルームB</venue>
+    <capacity>150</capacity>
+    <date>
+      <start>2026-05-09</start>
+      <end>2026-05-09</end>
+    </date>
+    <fee currency="JPY">0</fee>
+    <sessions>
+      <session time="18:30">LT大会（各5分×10本）</session>
+      <session time="20:00">ネットワーキング</session>
+    </sessions>
+  </event>
+
+  <event id="EVT-003" type="hackathon">
+    <title>Tech Hackathon 2026 Summer</title>
+    <venue>六本木ヒルズ森タワー 40F</venue>
+    <capacity>200</capacity>
+    <date>
+      <start>2026-08-22</start>
+      <end>2026-08-23</end>
+    </date>
+    <fee currency="JPY">3000</fee>
+    <sessions>
+      <session time="09:00">チームビルディング・テーマ発表</session>
+      <session time="10:00">開発スプリント</session>
+      <session time="翌15:00">成果発表・審査</session>
+    </sessions>
+  </event>
+
+</event_schedule>

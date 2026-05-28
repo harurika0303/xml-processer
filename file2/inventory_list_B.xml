@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inventory warehouse="WH-OSAKA-02" recorded_at="2026-04-01T09:00:00+09:00">
+  <metadata>
+    <manager>大西 健太</manager>
+    <section>オフィス機器</section>
+    <item_count>6</item_count>
+  </metadata>
+
+  <item id="INV-M101" type="monitor">
+    <name>ViewClear 27</name>
+    <brand>DisplayPro</brand>
+    <unit_price currency="JPY">52000</unit_price>
+    <quantity>30</quantity>
+    <shelf>A-2-05</shelf>
+    <condition>new</condition>
+  </item>
+
+  <item id="INV-K101" type="keyboard">
+    <name>TypePro MK1</name>
+    <brand>InputMaster</brand>
+    <unit_price currency="JPY">14500</unit_price>
+    <quantity>72</quantity>
+    <shelf>B-1-01</shelf>
+    <condition>new</condition>
+  </item>
+
+  <item id="INV-L101" type="laptop">
+    <name>UltraBook 15</name>
+    <brand>TechVision</brand>
+    <unit_price currency="JPY">148000</unit_price>
+    <quantity>42</quantity>
+    <shelf>A-1-01</shelf>
+    <condition>new</condition>
+  </item>
+
+  <item id="INV-D101" type="docking">
+    <name>DockStation Pro</name>
+    <brand>ConnectHub</brand>
+    <unit_price currency="JPY">19800</unit_price>
+    <quantity>38</quantity>
+    <shelf>B-3-02</shelf>
+    <condition>new</condition>
+  </item>
+
+  <item id="INV-MS101" type="mouse">
+    <name>ErgoClick M2</name>
+    <brand>InputMaster</brand>
+    <unit_price currency="JPY">7800</unit_price>
+    <quantity>85</quantity>
+    <shelf>B-1-03</shelf>
+    <condition>new</condition>
+  </item>
+
+  <item id="INV-H101" type="headset">
+    <name>SoundMax Pro</name>
+    <brand>AudioTech</brand>
+    <unit_price currency="JPY">24800</unit_price>
+    <quantity>60</quantity>
+    <shelf>B-2-01</shelf>
+    <condition>new</condition>
+  </item>
+
+</inventory>

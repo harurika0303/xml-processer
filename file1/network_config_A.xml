@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<network_config site="datacenter-osaka" version="4.1">
+  <metadata>
+    <owner>インフラチーム</owner>
+    <last_updated>2026-03-10</last_updated>
+    <device_count>4</device_count>
+  </metadata>
+
+  <device id="SW-A02" type="switch-access">
+    <hostname>sw-access-02</hostname>
+    <vendor>Cisco</vendor>
+    <model>Catalyst 2960-X</model>
+    <firmware>15.2.7</firmware>
+    <interfaces>
+      <uplink count="2" speed="1Gbps"/>
+      <access_ports count="48" speed="100Mbps"/>
+    </interfaces>
+    <vlan_list>
+      <vlan id="10">Users</vlan>
+      <vlan id="20">Printers</vlan>
+    </vlan_list>
+  </device>
+
+  <device id="GW-001" type="router">
+    <hostname>gw-core-01</hostname>
+    <vendor>Cisco</vendor>
+    <model>ISR 4451</model>
+    <firmware>15.2.1</firmware>
+    <interfaces>
+      <wan count="2" speed="10Gbps"/>
+      <lan count="4" speed="1Gbps"/>
+    </interfaces>
+    <routing>
+      <protocol>BGP</protocol>
+      <asn>65001</asn>
+    </routing>
+  </device>
+
+  <device id="SW-A01" type="switch-access">
+    <hostname>sw-access-01</hostname>
+    <vendor>Cisco</vendor>
+    <model>Catalyst 2960-X</model>
+    <firmware>15.2.7</firmware>
+    <interfaces>
+      <uplink count="2" speed="1Gbps"/>
+      <access_ports count="48" speed="100Mbps"/>
+    </interfaces>
+    <vlan_list>
+      <vlan id="10">Users</vlan>
+      <vlan id="20">Printers</vlan>
+    </vlan_list>
+  </device>
+
+  <device id="SW-C01" type="switch-core">
+    <hostname>sw-core-01</hostname>
+    <vendor>Cisco</vendor>
+    <model>Catalyst 9300</model>
+    <firmware>17.6.3</firmware>
+    <interfaces>
+      <uplink count="4" speed="10Gbps"/>
+      <downlink count="24" speed="1Gbps"/>
+    </interfaces>
+    <vlan_list>
+      <vlan id="10">Users</vlan>
+      <vlan id="20">Printers</vlan>
+      <vlan id="30">Servers</vlan>
+      <vlan id="99">Management</vlan>
+    </vlan_list>
+  </device>
+
+</network_config>
