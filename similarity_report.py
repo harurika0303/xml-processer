@@ -364,11 +364,9 @@ def generate_markdown(
             f"| {sorted_pct} | {orig_pct} ({sign}{diff * 100:.1f}%) |"
         )
     for name in sorted(unmatched_a):
-        rank += 1
-        lines.append(f"| {rank} | `{name}` | *(対応なし)* | - | - |")
+        lines.append(f"| - | `{name}` | *(対応なし)* | - | - |")
     for name in sorted(unmatched_b):
-        rank += 1
-        lines.append(f"| {rank} | *(対応なし)* | `{name}` | - | - |")
+        lines.append(f"| - | *(対応なし)* | `{name}` | - | - |")
     lines.append("")
 
     stripped_tags_str = ", ".join(f"`{t}`" for t in sorted(strip_tags)) if strip_tags else "なし"

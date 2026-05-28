@@ -210,9 +210,11 @@ def find_best_pairs(
     contents_a: list[str],
     contents_b: list[str],
     min_similarity: float,
-) -> list[dict]:
-    """dir1 の各ファイルに対して dir2 の中で最も類似度が高いファイルを返す。
-    min_similarity を下回るペアは 'below_threshold': True とマークされる。"""
+) -> tuple[list[dict], list[Path], list[Path]]:
+    """双方向ベストマッチでペアを決定する。
+    両方向で互いに最高類似度を指し合い、かつ min_similarity 以上のものだけをペアとする。
+    戻り値: (pairs, unmatched_a, unmatched_b)
+    """
     total = len(files_a) * len(files_b)
     done = 0
     matrix: list[list[float]] = []
@@ -225,21 +227,37 @@ def find_best_pairs(
         matrix.append(row)
     print()
 
-    pairs = []
-    for i, fa in enumerate(files_a):
-        best_j = max(range(len(files_b)), key=lambda j: matrix[i][j])
-        sim = matrix[i][best_j]
-        pairs.append(
-            {
-                "file_a": fa,
-                "file_b": files_b[best_j],
-                "content_a": contents_a[i],
-                "content_b": contents_b[best_j],
-                "similarity": sim,
-                "below_threshold": sim < min_similarity,
-            }
-        )
-    return pairs
+    best_b_for_a = [
+        max(range(len(files_b)), key=lambda j: matrix[i][j])
+        for i in range(len(files_a))
+    ]
+    best_a_for_b = [
+        max(range(len(files_a)), key=lambda i: matrix[i][j])
+        for j in range(len(files_b))
+    ]
+
+    matched_a: set[int] = set()
+    matched_b: set[int] = set()
+    pairs: list[dict] = []
+    for i in range(len(files_a)):
+        j = best_b_for_a[i]
+        sim = matrix[i][j]
+        if best_a_for_b[j] == i and sim >= min_similarity:
+            pairs.append(
+                {
+                    "file_a": files_a[i],
+                    "file_b": files_b[j],
+                    "content_a": contents_a[i],
+                    "content_b": contents_b[j],
+                    "similarity": sim,
+                }
+            )
+            matched_a.add(i)
+            matched_b.add(j)
+
+    unmatched_a = [files_a[i] for i in range(len(files_a)) if i not in matched_a]
+    unmatched_b = [files_b[j] for j in range(len(files_b)) if j not in matched_b]
+    return pairs, unmatched_a, unmatched_b
 
 
 # ---------------------------------------------------------------------------
@@ -252,15 +270,17 @@ def write_paired_dirs(
     out_b: Path,
 ) -> None:
     """ペアリング結果を2フォルダに書き出す。
-    out_a: dir1 側（元のファイル名を維持）
-    out_b: dir2 側（dir1 側と同じファイル名にリネーム）"""
+    ファイル名は類似度降順で 01.xml, 02.xml ... とリネームする。
+    out_a: dir1 側、out_b: dir2 側（同じ番号ファイル名）"""
     out_a.mkdir(parents=True, exist_ok=True)
     out_b.mkdir(parents=True, exist_ok=True)
 
-    for p in pairs:
-        canonical_name = p["file_a"].name          # dir1 のファイル名を正規名とする
-        (out_a / canonical_name).write_text(p["content_a"], encoding="utf-8")
-        (out_b / canonical_name).write_text(p["content_b"], encoding="utf-8")
+    sorted_pairs = sorted(pairs, key=lambda p: p["similarity"], reverse=True)
+    ext = ".xml"
+    for idx, p in enumerate(sorted_pairs, start=1):
+        name = f"{idx:02d}{ext}"
+        (out_a / name).write_text(p["content_a"], encoding="utf-8")
+        (out_b / name).write_text(p["content_b"], encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -372,22 +392,28 @@ def main() -> None:
     contents_b = [process_xml(f, strip_tags, strip_attrs, key_map) for f in files_b]
 
     # ペアリング
-    pairs = find_best_pairs(files_a, files_b, contents_a, contents_b, args.min_similarity)
+    pairs, unmatched_a, unmatched_b = find_best_pairs(
+        files_a, files_b, contents_a, contents_b, args.min_similarity
+    )
 
     # 出力
     write_paired_dirs(pairs, out_a, out_b)
 
     # サマリ表示
+    sorted_pairs = sorted(pairs, key=lambda p: p["similarity"], reverse=True)
     w = 38
     print(f"\n--- ペアリング結果 ---")
-    print(f"  {'Dir1 (正規名)':<{w}}  {'Dir2 (リネーム元)':<{w}}  {'類似度':>8}")
-    print("  " + "-" * (w * 2 + 14))
-    for p in sorted(pairs, key=lambda x: x["similarity"], reverse=True):
-        warn = " ⚠ 閾値未満" if p["below_threshold"] else ""
+    print(f"  {'#':<4} {'Dir1':<{w}}  {'Dir2':<{w}}  {'類似度':>8}")
+    print("  " + "-" * (w * 2 + 18))
+    for idx, p in enumerate(sorted_pairs, start=1):
         print(
-            f"  {p['file_a'].name:<{w}}  {p['file_b'].name:<{w}}"
-            f"  {p['similarity'] * 100:>7.1f}%{warn}"
+            f"  {idx:02d}   {p['file_a'].name:<{w}}  {p['file_b'].name:<{w}}"
+            f"  {p['similarity'] * 100:>7.1f}%"
         )
+    for f in sorted(unmatched_a, key=lambda x: x.name):
+        print(f"  {'--':<4} {f.name:<{w}}  {'(対応なし — 除外)':<{w}}")
+    for f in sorted(unmatched_b, key=lambda x: x.name):
+        print(f"  {'--':<4} {'(対応なし — 除外)':<{w}}  {f.name:<{w}}")
 
     print(f"\n出力フォルダ:")
     print(f"  {out_a.resolve()}  ({len(pairs)} ファイル)")
