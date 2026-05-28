@@ -371,36 +371,14 @@ def generate_markdown(
         lines.append(f"| {rank} | *(対応なし)* | `{name}` | - | - |")
     lines.append("")
 
-    # --- ソート済みマトリクス ---
-    lines += [
-        "## 類似度マトリクス（ソート済み）",
-        "",
-        "各セルは XML 要素ソート後の類似度です。**太字**は各行の最高値を示します。",
-        "",
-    ]
-    lines += _matrix_rows(files_a, files_b, sorted_matrix)
-    lines.append("")
-
-    # --- 元のマトリクス ---
-    lines += [
-        "## 類似度マトリクス（元ファイル）",
-        "",
-        "ソート前の元ファイルによる類似度です。**太字**は各行の最高値を示します。",
-        "",
-    ]
-    lines += _matrix_rows(files_a, files_b, orig_matrix)
     stripped_tags_str = ", ".join(f"`{t}`" for t in sorted(strip_tags)) if strip_tags else "なし"
     stripped_attrs_str = ", ".join(f"`{a}`" for a in sorted(strip_attrs)) if strip_attrs else "なし"
     lines += [
-        "",
         "---",
         "",
         "> **前処理（ソート前に除去）**",
         f">   - 除去タグ: {stripped_tags_str}",
         f">   - 除去属性: {stripped_attrs_str}",
-        ">",
-        "> **ソートキー**: 各要素の直接の子ノードを `(タグ名, type属性, id属性, name属性, テキスト)` "
-        "の優先順位でソート（再帰的に適用）",
         ">",
         "> **類似度計算**: Python 標準ライブラリ `difflib.SequenceMatcher`（文字レベルの最長共通部分列ベース）",
     ]
