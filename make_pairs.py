@@ -22,8 +22,12 @@ from pathlib import Path
 
 
 # ===========================================================================
-# 除去設定 — ここに追加するだけで反映されます
+# 設定ブロック — ここを編集して動作をカスタマイズできます
 # ===========================================================================
+
+# 比較対象の拡張子リスト（空リストにすると全ファイルが対象）
+# 例: DEFAULT_EXTENSIONS = ["xml", "json"]
+DEFAULT_EXTENSIONS: list[str] = ["xml"]
 
 # ソート・比較の前に全要素から取り除く属性名
 DEFAULT_STRIP_ATTRS: set[str] = {
@@ -53,8 +57,11 @@ def read_file(filepath: Path) -> str:
         return ""
 
 
-def get_files(directory: Path) -> list[Path]:
-    return sorted(f for f in directory.iterdir() if f.is_file())
+def get_files(directory: Path, extensions: list[str] | None = None) -> list[Path]:
+    exts = {f".{e.lstrip('.')}" for e in (extensions or DEFAULT_EXTENSIONS)}
+    if not exts:
+        return sorted(f for f in directory.iterdir() if f.is_file())
+    return sorted(f for f in directory.iterdir() if f.is_file() and f.suffix in exts)
 
 
 # ---------------------------------------------------------------------------

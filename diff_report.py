@@ -3,13 +3,28 @@
 diff_report.py  —  同名ファイルを2フォルダ間で比較し、差分をMarkdownレポートに出力
 
 Usage:
-    python3 diff_report.py <dir1> <dir2> [-o output.md] [--pattern "*.xml"]
+    python3 diff_report.py <dir1> <dir2> [-o output.md] [--ext xml json] [--pattern "*.xml"]
 """
 
 import argparse
 import difflib
 from datetime import date
 from pathlib import Path
+
+# =======================================================================
+# ★ 設定ブロック — ここを編集して動作をカスタマイズできます
+# =======================================================================
+
+# 比較対象の拡張子リスト（空リストにすると全ファイルが対象）
+# 例: DEFAULT_EXTENSIONS = ["xml", "json", "txt"]
+DEFAULT_EXTENSIONS: list[str] = ["xml"]
+
+# globパターンで直接指定したい場合はここに書く（DEFAULT_EXTENSIONSより優先されない）
+# 通常は空文字列のままでよい
+# 例: DEFAULT_PATTERN = "config_*.xml"
+DEFAULT_PATTERN: str = ""
+
+# =======================================================================
 
 
 # -----------------------------------------------------------------------
@@ -44,9 +59,19 @@ def diff_files(path_a: Path, path_b: Path) -> list[str]:
 # Report generation
 # -----------------------------------------------------------------------
 
-def generate_report(dir_a: Path, dir_b: Path, pattern: str) -> str:
-    files_a = {f.name: f for f in sorted(dir_a.glob(pattern))}
-    files_b = {f.name: f for f in sorted(dir_b.glob(pattern))}
+def _collect_files(directory: Path, patterns: list[str]) -> dict[str, Path]:
+    """パターンリストにマッチするファイル（ディレクトリを除く）を収集する"""
+    result: dict[str, Path] = {}
+    for pat in patterns:
+        for f in sorted(directory.glob(pat)):
+            if f.is_file():
+                result[f.name] = f
+    return result
+
+
+def generate_report(dir_a: Path, dir_b: Path, patterns: list[str]) -> str:
+    files_a = _collect_files(dir_a, patterns)
+    files_b = _collect_files(dir_b, patterns)
 
     common  = sorted(set(files_a) & set(files_b))
     only_a  = sorted(set(files_a) - set(files_b))
@@ -144,7 +169,14 @@ def main() -> None:
     parser.add_argument("dir1", help="比較元ディレクトリ")
     parser.add_argument("dir2", help="比較先ディレクトリ")
     parser.add_argument("-o", "--output", help="出力ファイル名（省略時は dir1_vs_dir2_diff.md）")
-    parser.add_argument("--pattern", default="*", help="対象ファイルのglobパターン（デフォルト: *）")
+    parser.add_argument(
+        "--ext", nargs="+", metavar="EXT",
+        help=f"比較対象の拡張子（複数指定可）例: --ext xml json txt  [デフォルト設定: {DEFAULT_EXTENSIONS or '全ファイル'}]",
+    )
+    parser.add_argument(
+        "--pattern", default="*",
+        help="globパターンで直接指定 例: --pattern 'config_*.xml'",
+    )
     args = parser.parse_args()
 
     dir_a = Path(args.dir1)
@@ -160,8 +192,19 @@ def main() -> None:
         else Path(f"{dir_a.name}_vs_{dir_b.name}_diff.md")
     )
 
-    print(f"比較中: {dir_a}  vs  {dir_b}  (パターン: {args.pattern})")
-    report = generate_report(dir_a, dir_b, args.pattern)
+    # --ext と --pattern を統合してパターンリストを構築（CLIが優先、未指定時はファイル内設定を使用）
+    patterns: list[str] = []
+    ext_list = args.ext if args.ext else DEFAULT_EXTENSIONS
+    if ext_list:
+        patterns.extend(f"*.{e.lstrip('.')}" for e in ext_list)
+    extra_pattern = args.pattern if args.pattern != "*" else DEFAULT_PATTERN
+    if extra_pattern:
+        patterns.append(extra_pattern)
+    if not patterns:
+        patterns.append("*")  # どちらも未設定なら全ファイル
+
+    print(f"比較中: {dir_a}  vs  {dir_b}  (パターン: {', '.join(patterns)})")
+    report = generate_report(dir_a, dir_b, patterns)
     out_path.write_text(report, encoding="utf-8")
     print(f"レポートを出力しました: {out_path.resolve()}")
 
