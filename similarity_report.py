@@ -19,6 +19,25 @@ from pathlib import Path
 from datetime import datetime
 
 
+# ===========================================================================
+# 除去設定 — ここに追加するだけで反映されます
+# ===========================================================================
+
+# ソート・比較の前に全要素から取り除く属性名
+DEFAULT_STRIP_ATTRS: set[str] = {
+    "id",           # 要素の識別子
+    # "status",     # 例: status属性も除去したい場合はコメントを外す
+}
+
+# ソート・比較の前に削除する子タグ名（そのタグ要素ごと削除）
+DEFAULT_STRIP_TAGS: set[str] = {
+    # "tags",       # 例: <tags> ブロックを除去したい場合はコメントを外す
+    # "metadata",   # 例: <metadata> ブロックを除去したい場合はコメントを外す
+}
+
+# ===========================================================================
+
+
 def read_file(filepath: Path) -> str:
     try:
         with open(filepath, encoding="utf-8") as f:
@@ -35,6 +54,26 @@ def calc_similarity(text_a: str, text_b: str) -> float:
 
 def get_files(directory: Path) -> list[Path]:
     return sorted(f for f in directory.iterdir() if f.is_file())
+
+
+# ---------------------------------------------------------------------------
+# XML 前処理（タグ・属性の除去）
+# ---------------------------------------------------------------------------
+
+def strip_element(
+    elem: ET.Element,
+    strip_tags: set[str],
+    strip_attrs: set[str],
+) -> None:
+    """指定タグの子要素を削除し、指定属性を全要素から除去する（再帰的）"""
+    if strip_tags:
+        to_remove = [c for c in elem if c.tag in strip_tags]
+        for child in to_remove:
+            elem.remove(child)
+    for attr in strip_attrs:
+        elem.attrib.pop(attr, None)
+    for child in elem:
+        strip_element(child, strip_tags, strip_attrs)
 
 
 # ---------------------------------------------------------------------------
@@ -58,11 +97,17 @@ def sort_element(elem: ET.Element) -> None:
     elem[:] = sorted(elem, key=_sort_key)
 
 
-def to_sorted_xml_string(filepath: Path) -> str:
-    """XMLをパース → ソート → 文字列化。パース失敗時は元テキストをそのまま返す"""
+def to_sorted_xml_string(
+    filepath: Path,
+    strip_tags: set[str],
+    strip_attrs: set[str],
+) -> str:
+    """XMLをパース → 前処理（タグ/属性除去）→ ソート → 文字列化。
+    パース失敗時は元テキストをそのまま返す"""
     try:
         tree = ET.parse(filepath)
         root = tree.getroot()
+        strip_element(root, strip_tags, strip_attrs)
         sort_element(root)
         ET.indent(root, space="  ")
         body = ET.tostring(root, encoding="unicode")
@@ -75,12 +120,17 @@ def to_sorted_xml_string(filepath: Path) -> str:
         return read_file(filepath)
 
 
-def write_sorted_dir(files: list[Path], sorted_dir: Path) -> list[Path]:
-    """ソート済みXMLを sorted_dir に書き出し、書き出したファイルのパスリストを返す"""
+def write_sorted_dir(
+    files: list[Path],
+    sorted_dir: Path,
+    strip_tags: set[str],
+    strip_attrs: set[str],
+) -> list[Path]:
+    """前処理・ソート済みXMLを sorted_dir に書き出し、書き出したファイルのパスリストを返す"""
     sorted_dir.mkdir(parents=True, exist_ok=True)
     out_paths: list[Path] = []
     for f in files:
-        content = to_sorted_xml_string(f)
+        content = to_sorted_xml_string(f, strip_tags, strip_attrs)
         out_path = sorted_dir / f.name
         out_path.write_text(content, encoding="utf-8")
         out_paths.append(out_path)
@@ -140,6 +190,8 @@ def generate_markdown(
     orig_matrix: list[list[float]],
     sorted_matrix: list[list[float]],
     output_path: Path,
+    strip_tags: set[str],
+    strip_attrs: set[str],
 ) -> None:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     orig_pairs = best_pairs(files_a, files_b, orig_matrix)
@@ -205,10 +257,16 @@ def generate_markdown(
         "",
     ]
     lines += _matrix_rows(files_a, files_b, orig_matrix)
+    stripped_tags_str = ", ".join(f"`{t}`" for t in sorted(strip_tags)) if strip_tags else "なし"
+    stripped_attrs_str = ", ".join(f"`{a}`" for a in sorted(strip_attrs)) if strip_attrs else "なし"
     lines += [
         "",
         "---",
         "",
+        "> **前処理（ソート前に除去）**",
+        f">   - 除去タグ: {stripped_tags_str}",
+        f">   - 除去属性: {stripped_attrs_str}",
+        ">",
         "> **ソートキー**: 各要素の直接の子ノードを `(タグ名, type属性, id属性, name属性, テキスト)` "
         "の優先順位でソート（再帰的に適用）",
         ">",
@@ -254,7 +312,35 @@ def main() -> None:
         default="_sorted",
         help="ソート済みディレクトリ名のサフィックス (デフォルト: _sorted)",
     )
+    parser.add_argument(
+        "--strip-attrs",
+        default=None,
+        help=(
+            "ソート前に除去する属性名（カンマ区切り）。"
+            "省略時はスクリプト上部の DEFAULT_STRIP_ATTRS を使用。"
+            "除去しない場合は空文字を指定"
+        ),
+    )
+    parser.add_argument(
+        "--strip-tags",
+        default=None,
+        help=(
+            "ソート前に除去する子タグ名（カンマ区切り）。"
+            "省略時はスクリプト上部の DEFAULT_STRIP_TAGS を使用"
+        ),
+    )
     args = parser.parse_args()
+
+    strip_attrs: set[str] = (
+        {a.strip() for a in args.strip_attrs.split(",") if a.strip()}
+        if args.strip_attrs is not None
+        else DEFAULT_STRIP_ATTRS
+    )
+    strip_tags: set[str] = (
+        {t.strip() for t in args.strip_tags.split(",") if t.strip()}
+        if args.strip_tags is not None
+        else DEFAULT_STRIP_TAGS
+    )
 
     dir_a = Path(args.dir1)
     dir_b = Path(args.dir2)
@@ -279,10 +365,12 @@ def main() -> None:
     print(f"Dir2: {dir_b}  ({len(files_b)} ファイル)")
 
     # --- XML 要素をソートして別フォルダに出力 ---
-    print(f"\nXML要素をソートして出力中...")
-    sorted_files_a = write_sorted_dir(files_a, sorted_dir_a)
+    if strip_attrs or strip_tags:
+        print(f"  除去属性: {sorted(strip_attrs) or 'なし'}  除去タグ: {sorted(strip_tags) or 'なし'}")
+    print(f"\nXML要素をソート（前処理あり）して出力中...")
+    sorted_files_a = write_sorted_dir(files_a, sorted_dir_a, strip_tags, strip_attrs)
     print(f"  -> {sorted_dir_a}  ({len(sorted_files_a)} ファイル)")
-    sorted_files_b = write_sorted_dir(files_b, sorted_dir_b)
+    sorted_files_b = write_sorted_dir(files_b, sorted_dir_b, strip_tags, strip_attrs)
     print(f"  -> {sorted_dir_b}  ({len(sorted_files_b)} ファイル)")
 
     # --- 元ファイルの類似度 ---
@@ -303,6 +391,8 @@ def main() -> None:
         files_a, files_b,
         orig_matrix, sorted_matrix,
         Path(args.output),
+        strip_tags,
+        strip_attrs,
     )
 
     # --- コンソールサマリ ---
