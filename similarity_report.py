@@ -268,6 +268,44 @@ def best_pairs(
     return results
 
 
+def best_pairs_with_unmatched(
+    files_a: list[Path],
+    files_b: list[Path],
+    matrix: list[list[float]],
+    threshold: float = 0.3,
+) -> tuple[list[dict], list[str], list[str]]:
+    """双方向ベストマッチでペアを決定し、対応のないファイルを検出する。
+    戻り値: (pairs, unmatched_a, unmatched_b)
+      pairs        : [{file_a, file_b, similarity}]
+      unmatched_a  : マッチしなかった dir1 のファイル名リスト
+      unmatched_b  : マッチしなかった dir2 のファイル名リスト
+    """
+    if not files_a or not files_b:
+        return [], [f.name for f in files_a], [f.name for f in files_b]
+    best_b_for_a = [
+        max(range(len(files_b)), key=lambda j: matrix[i][j])
+        for i in range(len(files_a))
+    ]
+    best_a_for_b = [
+        max(range(len(files_a)), key=lambda i: matrix[i][j])
+        for j in range(len(files_b))
+    ]
+    matched_a: set[int] = set()
+    matched_b: set[int] = set()
+    pairs: list[dict] = []
+    for i in range(len(files_a)):
+        j = best_b_for_a[i]
+        sim = matrix[i][j]
+        # 双方向ベストマッチ かつ 閾値以上のみペアと見なす
+        if best_a_for_b[j] == i and sim >= threshold:
+            pairs.append({"file_a": files_a[i].name, "file_b": files_b[j].name, "similarity": sim})
+            matched_a.add(i)
+            matched_b.add(j)
+    unmatched_a = [files_a[i].name for i in range(len(files_a)) if i not in matched_a]
+    unmatched_b = [files_b[j].name for j in range(len(files_b)) if j not in matched_b]
+    return pairs, unmatched_a, unmatched_b
+
+
 def generate_markdown(
     dir_a: Path,
     dir_b: Path,
@@ -282,8 +320,8 @@ def generate_markdown(
     strip_attrs: set[str],
 ) -> None:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    sorted_pairs, unmatched_a, unmatched_b = best_pairs_with_unmatched(files_a, files_b, sorted_matrix)
     orig_pairs = best_pairs(files_a, files_b, orig_matrix)
-    sorted_pairs = best_pairs(files_a, files_b, sorted_matrix)
     orig_lookup = {p["file_a"]: p["similarity"] for p in orig_pairs}
 
     lines: list[str] = []
@@ -313,9 +351,9 @@ def generate_markdown(
         "| # | Dir1 ファイル | Dir2 ファイル（最高類似） | 類似度（ソート後） | 類似度（元） |",
         "|---|---|---|---|---|",
     ]
-    for rank, p in enumerate(
-        sorted(sorted_pairs, key=lambda x: x["similarity"], reverse=True), start=1
-    ):
+    rank = 0
+    for p in sorted(sorted_pairs, key=lambda x: x["similarity"], reverse=True):
+        rank += 1
         sorted_pct = f"{p['similarity'] * 100:.1f}%"
         orig_sim = orig_lookup.get(p["file_a"], 0.0)
         orig_pct = f"{orig_sim * 100:.1f}%"
@@ -325,6 +363,12 @@ def generate_markdown(
             f"| {rank} | `{p['file_a']}` | `{p['file_b']}` "
             f"| {sorted_pct} | {orig_pct} ({sign}{diff * 100:.1f}%) |"
         )
+    for name in sorted(unmatched_a):
+        rank += 1
+        lines.append(f"| {rank} | `{name}` | *(対応なし)* | - | - |")
+    for name in sorted(unmatched_b):
+        rank += 1
+        lines.append(f"| {rank} | *(対応なし)* | `{name}` | - | - |")
     lines.append("")
 
     # --- ソート済みマトリクス ---
@@ -510,7 +554,7 @@ def main() -> None:
     )
 
     # --- コンソールサマリ ---
-    sorted_pairs = best_pairs(files_a, files_b, sorted_matrix)
+    sorted_pairs, unmatched_a, unmatched_b = best_pairs_with_unmatched(files_a, files_b, sorted_matrix)
     orig_lookup = {p["file_a"]: p["similarity"] for p in best_pairs(files_a, files_b, orig_matrix)}
     w = 38
     print(f"\n--- 最高類似度ペア ---")
@@ -524,6 +568,10 @@ def main() -> None:
             f"  {p['file_a']:<{w}}  {p['file_b']:<{w}}"
             f"  {p['similarity']*100:>7.1f}%  {orig_sim*100:>7.1f}%  {sign}{diff*100:>6.1f}%"
         )
+    for name in sorted(unmatched_a):
+        print(f"  {name:<{w}}  {'(対応なし)':<{w}}")
+    for name in sorted(unmatched_b):
+        print(f"  {'(対応なし)':<{w}}  {name:<{w}}")
 
 
 if __name__ == "__main__":
