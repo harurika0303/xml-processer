@@ -12,6 +12,7 @@ XMLファイルの類似度比較・差分検出ツールチェーンです。
 | [`similarity_report.py`](#similarity_reportpy) | 2フォルダ間で最も類似するファイルのペアを検出し、類似度レポートを出力 |
 | [`make_pairs.py`](#make_pairspy) | 類似ペアを同名ファイルで2つの出力フォルダに整理（diff ツール向け） |
 | [`diff_report.py`](#diff_reportpy) | 同名ファイル同士を比較し、行レベルの差分レポートを出力 |
+| [`xml_utils.py`](#xml_utilspy) | `similarity_report.py` と `make_pairs.py` が共有するXML処理ユーティリティ（直接実行しない） |
 
 ---
 
@@ -181,6 +182,24 @@ DEFAULT_PATTERN: str = ""
 差分は ` ```diff ` ブロックで表示され、`@@ -行番号 +行番号 @@` 形式で変更箇所の行番号を確認できます。
 
 > 詳細は [docs/diff_report.md](docs/diff_report.md) を参照
+
+---
+
+## xml_utils.py
+
+`similarity_report.py` と `make_pairs.py` が共有する XML 処理ロジックを集約したユーティリティモジュールです。**直接実行するものではありません。**
+
+| 提供する機能 | 説明 |
+|---|---|
+| `read_file()` | UTF-8 テキスト読み込み |
+| `get_files()` | 拡張子フィルタ付きファイル列挙 |
+| `strip_element()` | 属性・タグの再帰的除去 |
+| `sort_element()` | ソートキーに基づく再帰的要素ソート |
+| `discover_key_map()` | 安定ソートキーの自動検出 |
+| `process_xml()` | パース→strip→sort→文字列化パイプライン |
+| `calc_similarity()` | difflib による文字レベル類似度計算 |
+
+> 詳細は [docs/xml_utils.md](docs/xml_utils.md) を参照
 
 ---
 
