@@ -75,26 +75,108 @@ def _strip_element(
         _strip_element(child, strip_tags, strip_attrs)
 
 
-def _sort_key(elem: ET.Element) -> tuple:
-    return (
-        elem.tag,
-        elem.get("type", ""),
-        elem.get("id", ""),
-        elem.get("name", ""),
-        (elem.text or "").strip(),
-    )
+def _sort_key(elem: ET.Element, key_map: dict) -> tuple:
+    """key_map に基づいて要素のソートキーを返す。
+    key_map にそのタグが無ければタグ名・type属性・テキストで代替する。"""
+    tag = elem.tag
+    if tag in key_map:
+        parts: list[str] = []
+        for field in key_map[tag]:
+            if field.startswith("@"):
+                parts.append(elem.get(field[1:], ""))
+            else:
+                child = elem.find(field)
+                parts.append((child.text or "").strip() if child is not None else "")
+        return (tag,) + tuple(parts)
+    return (tag, elem.get("type", ""), (elem.text or "").strip())
 
 
-def _sort_element(elem: ET.Element) -> None:
+def _sort_element(elem: ET.Element, key_map: dict) -> None:
     for child in elem:
-        _sort_element(child)
-    elem[:] = sorted(elem, key=_sort_key)
+        _sort_element(child, key_map)
+    elem[:] = sorted(elem, key=lambda e: _sort_key(e, key_map))
+
+
+def _discover_key_map(roots_a: list, roots_b: list) -> dict:
+    """全ルート要素を走査し、同一タグの兄弟グループの中で
+    「各グループ内でユニークかつ非空」かつ「両ファイル間で値の多重集合が一致」する
+    子要素名・属性名をソートキーとして自動検出する。
+    戻り値: {tag: [field, ...]}  (子タグ名 or "@属性名")
+    """
+    from collections import defaultdict
+
+    def get_groups(roots: list) -> dict:
+        groups: dict = defaultdict(list)
+
+        def collect(parent: ET.Element) -> None:
+            child_by_tag: dict = defaultdict(list)
+            for child in parent:
+                child_by_tag[child.tag].append(child)
+                collect(child)
+            for tag, siblings in child_by_tag.items():
+                if len(siblings) > 1:
+                    groups[tag].append(siblings)
+
+        for root in roots:
+            collect(root)
+        return groups
+
+    groups_a = get_groups(roots_a)
+    groups_b = get_groups(roots_b)
+    all_tags = set(groups_a) | set(groups_b)
+
+    def field_values(groups: list, field: str) -> list:
+        result = []
+        for group in groups:
+            vals = []
+            for elem in group:
+                if field.startswith("@"):
+                    v = elem.get(field[1:], "")
+                else:
+                    c = elem.find(field)
+                    v = (c.text or "").strip() if c is not None else ""
+                vals.append(v)
+            result.append(vals)
+        return result
+
+    key_map: dict = {}
+    for tag in all_tags:
+        ga = groups_a.get(tag, [])
+        gb = groups_b.get(tag, [])
+        candidate_fields: set = set()
+        for group in ga + gb:
+            for elem in group:
+                candidate_fields.update(f"@{a}" for a in elem.attrib)
+                candidate_fields.update(c.tag for c in elem)
+
+        good_fields: list = []
+        for field in sorted(candidate_fields):
+            va = field_values(ga, field)
+            vb = field_values(gb, field)
+            ok = True
+            for grp_vals in va + vb:
+                if not all(grp_vals) or len(set(grp_vals)) < len(grp_vals):
+                    ok = False
+                    break
+            if not ok:
+                continue
+            if ga and gb:
+                flat_a = sorted(v for grp in va for v in grp)
+                flat_b = sorted(v for grp in vb for v in grp)
+                if flat_a != flat_b:
+                    continue
+            good_fields.append(field)
+
+        if good_fields:
+            key_map[tag] = good_fields
+    return key_map
 
 
 def process_xml(
     filepath: Path,
     strip_tags: set[str],
     strip_attrs: set[str],
+    key_map: dict | None = None,
 ) -> str:
     """XMLをパース → 前処理（除去） → ソート → 文字列化。
     パース失敗時は元テキストをそのまま返す。"""
@@ -102,7 +184,7 @@ def process_xml(
         tree = ET.parse(filepath)
         root = tree.getroot()
         _strip_element(root, strip_tags, strip_attrs)
-        _sort_element(root)
+        _sort_element(root, key_map or {})
         ET.indent(root, space="  ")
         body = ET.tostring(root, encoding="unicode")
         return '<?xml version="1.0" encoding="UTF-8"?>\n' + body + "\n"
@@ -259,10 +341,35 @@ def main() -> None:
     if strip_attrs or strip_tags:
         print(f"  除去属性: {sorted(strip_attrs) or 'なし'}  除去タグ: {sorted(strip_tags) or 'なし'}")
 
+    # 全ファイルをパース・除去してソートキーを自動検出
+    print("\nXML構造を解析してソートキーを自動検出中...")
+    roots_a: list = []
+    for f in files_a:
+        try:
+            root = ET.parse(f).getroot()
+            _strip_element(root, strip_tags, strip_attrs)
+            roots_a.append(root)
+        except ET.ParseError:
+            pass
+    roots_b: list = []
+    for f in files_b:
+        try:
+            root = ET.parse(f).getroot()
+            _strip_element(root, strip_tags, strip_attrs)
+            roots_b.append(root)
+        except ET.ParseError:
+            pass
+    key_map = _discover_key_map(roots_a, roots_b)
+    if key_map:
+        for tag, fields in sorted(key_map.items()):
+            print(f"  <{tag}>: {', '.join(fields)}")
+    else:
+        print("  (識別子フィールド未検出。タグ名・type属性でソートします)")
+
     # 前処理 + ソート
     print("\nXML前処理・ソート中...")
-    contents_a = [process_xml(f, strip_tags, strip_attrs) for f in files_a]
-    contents_b = [process_xml(f, strip_tags, strip_attrs) for f in files_b]
+    contents_a = [process_xml(f, strip_tags, strip_attrs, key_map) for f in files_a]
+    contents_b = [process_xml(f, strip_tags, strip_attrs, key_map) for f in files_b]
 
     # ペアリング
     pairs = find_best_pairs(files_a, files_b, contents_a, contents_b, args.min_similarity)
