@@ -414,8 +414,8 @@ def main() -> None:
     parser.add_argument(
         "-o",
         "--output",
-        default="similarity_report.md",
-        help="出力Markdownファイルパス (デフォルト: similarity_report.md)",
+        default=None,
+        help="出力Markdownファイルパス (デフォルト: <dir1>_vs_<dir2>.md)",
     )
     parser.add_argument(
         "--sorted-suffix",
@@ -454,6 +454,7 @@ def main() -> None:
 
     dir_a = Path(args.dir1)
     dir_b = Path(args.dir2)
+    output_path = Path(args.output) if args.output else Path(f"{dir_a.name}_vs_{dir_b.name}.md")
 
     for d in (dir_a, dir_b):
         if not d.is_dir():
@@ -526,7 +527,7 @@ def main() -> None:
         sorted_dir_a, sorted_dir_b,
         files_a, files_b,
         orig_matrix, sorted_matrix,
-        Path(args.output),
+        output_path,
         strip_tags,
         strip_attrs,
     )
