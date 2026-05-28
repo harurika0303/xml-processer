@@ -13,6 +13,29 @@
 
 ---
 
+## 依存関係
+
+```
+similarity_report.py
+  └──► xml_utils.py  （XML 前処理・ソート・類似度計算の共通モジュール）
+```
+
+`xml_utils.py` からインポートされる関数:
+
+| 関数 | 役割 |
+|---|---|
+| `read_file()` | ファイル読み込み |
+| `get_files()` | ファイル列挙 |
+| `strip_element()` | 属性・タグかの除去 |
+| `sort_element()` | 要素の再帰的ソート |
+| `discover_key_map()` | ソートキー自動検出 |
+| `process_xml()` | 前処理パイプライン |
+| `calc_similarity()` | 類似度計算 |
+
+詳細は [xml_utils.md](xml_utils.md) を参照してください。
+
+---
+
 ## 入出力
 
 ### 入力
