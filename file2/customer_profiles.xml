@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customers segment="premium" exported_at="2026-02-01T12:00:00+09:00">
+  <customer id="C-9901" status="active">
+    <name>株式会社テックフロント</name>
+    <contact>
+      <person>高橋 誠</person>
+      <email>takahashi@techfront.co.jp</email>
+      <phone>03-1234-5678</phone>
+    </contact>
+    <address>
+      <postal_code>100-0001</postal_code>
+      <prefecture>東京都</prefecture>
+      <city>千代田区</city>
+      <street>丸の内1-2-3</street>
+    </address>
+    <contract>
+      <plan>Enterprise</plan>
+      <since>2022-04-01</since>
+      <renewal>2027-03-31</renewal>
+      <monthly_fee currency="JPY">250000</monthly_fee>
+    </contract>
+  </customer>
+
+  <customer id="C-9845" status="active">
+    <name>メディアクリエイト合同会社</name>
+    <contact>
+      <person>中村 亜希</person>
+      <email>nakamura@mediacreate.jp</email>
+      <phone>06-9876-5432</phone>
+    </contact>
+    <address>
+      <postal_code>530-0001</postal_code>
+      <prefecture>大阪府</prefecture>
+      <city>大阪市北区</city>
+      <street>梅田2-4-6</street>
+    </address>
+    <contract>
+      <plan>Business</plan>
+      <since>2023-07-01</since>
+      <renewal>2026-06-30</renewal>
+      <monthly_fee currency="JPY">80000</monthly_fee>
+    </contract>
+  </customer>
+
+  <customer id="C-9912" status="suspended">
+    <name>北海道物産株式会社</name>
+    <contact>
+      <person>小林 哲也</person>
+      <email>kobayashi@hokkaido-bussan.co.jp</email>
+      <phone>011-111-2222</phone>
+    </contact>
+    <address>
+      <postal_code>060-0001</postal_code>
+      <prefecture>北海道</prefecture>
+      <city>札幌市中央区</city>
+      <street>北1条西3丁目</street>
+    </address>
+    <contract>
+      <plan>Starter</plan>
+      <since>2024-01-15</since>
+      <renewal>2026-01-14</renewal>
+      <monthly_fee currency="JPY">15000</monthly_fee>
+    </contract>
+  </customer>
+</customers>

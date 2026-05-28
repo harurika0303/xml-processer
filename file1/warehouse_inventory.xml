@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inventory warehouse="WH-TOKYO-01" recorded_at="2026-02-28T09:00:00+09:00">
+  <section id="A" label="電子部品">
+    <item sku="EC-0451" status="in_stock">
+      <description>抵抗器 10kΩ (100本入)</description>
+      <quantity unit="袋">580</quantity>
+      <location>A-03-02</location>
+      <reorder_point>50</reorder_point>
+      <supplier>ElecParts Co.</supplier>
+    </item>
+    <item sku="EC-0892" status="low_stock">
+      <description>電解コンデンサ 100μF 25V</description>
+      <quantity unit="個">38</quantity>
+      <location>A-05-01</location>
+      <reorder_point>100</reorder_point>
+      <supplier>ElecParts Co.</supplier>
+    </item>
+  </section>
+
+  <section id="B" label="工具">
+    <item sku="TL-1123" status="in_stock">
+      <description>精密ドライバーセット (8本組)</description>
+      <quantity unit="セット">24</quantity>
+      <location>B-01-04</location>
+      <reorder_point>5</reorder_point>
+      <supplier>ToolMaster Japan</supplier>
+    </item>
+    <item sku="TL-2240" status="in_stock">
+      <description>デジタルマルチメーター</description>
+      <quantity unit="台">15</quantity>
+      <location>B-02-01</location>
+      <reorder_point>3</reorder_point>
+      <supplier>MeasurePro</supplier>
+    </item>
+  </section>
+
+  <section id="C" label="梱包資材">
+    <item sku="PK-0310" status="in_stock">
+      <description>気泡緩衝材 ロール (50cm x 30m)</description>
+      <quantity unit="ロール">120</quantity>
+      <location>C-01-01</location>
+      <reorder_point>20</reorder_point>
+      <supplier>PackSupply Ltd.</supplier>
+    </item>
+    <item sku="PK-0455" status="out_of_stock">
+      <description>段ボール箱 A4サイズ</description>
+      <quantity unit="枚">0</quantity>
+      <location>C-02-03</location>
+      <reorder_point>200</reorder_point>
+      <supplier>PackSupply Ltd.</supplier>
+    </item>
+  </section>
+</inventory>

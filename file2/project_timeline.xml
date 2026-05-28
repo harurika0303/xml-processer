@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project_timeline id="PRJ-018" name="MLパイプライン構築" status="in_progress">
+  <overview>
+    <owner>伊藤 拓也</owner>
+    <team_size>5</team_size>
+    <start_date>2026-01-06</start_date>
+    <end_date>2026-06-30</end_date>
+    <budget currency="JPY">12000000</budget>
+  </overview>
+
+  <phase id="PH-1" name="要件定義" status="completed">
+    <start>2026-01-06</start>
+    <end>2026-01-31</end>
+    <milestones>
+      <milestone id="MS-01" completed="true">
+        <title>要件定義書承認</title>
+        <due>2026-01-31</due>
+      </milestone>
+    </milestones>
+    <tasks>
+      <task id="T-001" assignee="E1031" status="done">業務フロー調査</task>
+      <task id="T-002" assignee="E1019" status="done">ステークホルダーヒアリング</task>
+    </tasks>
+  </phase>
+
+  <phase id="PH-2" name="設計" status="completed">
+    <start>2026-02-03</start>
+    <end>2026-02-28</end>
+    <milestones>
+      <milestone id="MS-02" completed="true">
+        <title>アーキテクチャ設計レビュー完了</title>
+        <due>2026-02-28</due>
+      </milestone>
+    </milestones>
+    <tasks>
+      <task id="T-003" assignee="E1031" status="done">データパイプライン設計</task>
+      <task id="T-004" assignee="E1042" status="done">インフラ構成設計</task>
+    </tasks>
+  </phase>
+
+  <phase id="PH-3" name="開発" status="in_progress">
+    <start>2026-03-03</start>
+    <end>2026-05-30</end>
+    <milestones>
+      <milestone id="MS-03" completed="false">
+        <title>α版リリース</title>
+        <due>2026-04-30</due>
+      </milestone>
+      <milestone id="MS-04" completed="false">
+        <title>β版リリース</title>
+        <due>2026-05-30</due>
+      </milestone>
+    </milestones>
+    <tasks>
+      <task id="T-005" assignee="E1031" status="in_progress">特徴量エンジニアリング実装</task>
+      <task id="T-006" assignee="E1042" status="todo">モデル学習基盤構築</task>
+      <task id="T-007" assignee="E1007" status="todo">推論APIエンドポイント開発</task>
+    </tasks>
+  </phase>
+
+  <phase id="PH-4" name="テスト・リリース" status="not_started">
+    <start>2026-06-02</start>
+    <end>2026-06-30</end>
+    <milestones>
+      <milestone id="MS-05" completed="false">
+        <title>本番リリース</title>
+        <due>2026-06-30</due>
+      </milestone>
+    </milestones>
+    <tasks>
+      <task id="T-008" assignee="E1055" status="todo">結合テスト</task>
+      <task id="T-009" assignee="E1019" status="todo">ユーザー受入テスト</task>
+    </tasks>
+  </phase>
+</project_timeline>

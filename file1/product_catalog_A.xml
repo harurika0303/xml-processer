@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PAIR FILE: product_catalog_A (file1) <-> product_catalog_B (file2) -->
+<!-- タグブロックはシャッフル済み。typeでソートすると product_catalog_B とほぼ一致するが、IDや一部スペックが異なる -->
+<catalog version="2.1" created="2026-01-15">
+  <metadata>
+    <source>WarehouseSystemA</source>
+    <export_date>2026-01-15</export_date>
+    <total_items>8</total_items>
+  </metadata>
+
+  <!-- [3] tablet -->
+  <product id="P003" type="tablet" status="active">
+    <name>ProTab X10</name>
+    <brand>TechVision</brand>
+    <category>Electronics</category>
+    <price currency="JPY">89800</price>
+    <stock>45</stock>
+    <specs>
+      <display>10.5inch 2K</display>
+      <battery>8000mAh</battery>
+      <storage>128GB</storage>
+    </specs>
+    <tags>
+      <tag>portable</tag>
+      <tag>touch</tag>
+    </tags>
+  </product>
+
+  <!-- [5] headphones -->
+  <product id="P005" type="headphones" status="active">
+    <name>SoundMax Pro</name>
+    <brand>AudioTech</brand>
+    <category>Audio</category>
+    <price currency="JPY">24800</price>
+    <stock>120</stock>
+    <specs>
+      <driver>40mm</driver>
+      <frequency>20Hz-20kHz</frequency>
+      <impedance>32ohm</impedance>
+    </specs>
+    <tags>
+      <tag>wireless</tag>
+      <tag>noise-cancel</tag>
+    </tags>
+  </product>
+
+  <!-- [1] laptop -->
+  <product id="P001" type="laptop" status="active">
+    <name>UltraBook 15</name>
+    <brand>TechVision</brand>
+    <category>Electronics</category>
+    <price currency="JPY">148000</price>
+    <stock>30</stock>
+    <specs>
+      <cpu>Intel Core i7-1255U</cpu>
+      <ram>16GB</ram>
+      <storage>512GB SSD</storage>
+      <display>15.6inch FHD</display>
+    </specs>
+    <tags>
+      <tag>business</tag>
+      <tag>portable</tag>
+    </tags>
+  </product>
+
+  <!-- [7] camera -->
+  <product id="P007" type="camera" status="discontinued">
+    <name>SnapShot 4K</name>
+    <brand>ImgMaster</brand>
+    <category>Photography</category>
+    <price currency="JPY">62000</price>
+    <stock>12</stock>
+    <specs>
+      <resolution>24MP</resolution>
+      <zoom>10x optical</zoom>
+      <video>4K30fps</video>
+    </specs>
+    <tags>
+      <tag>4k</tag>
+      <tag>optical-zoom</tag>
+    </tags>
+  </product>
+
+  <!-- [4] monitor -->
+  <product id="P004" type="monitor" status="active">
+    <name>ViewClear 27</name>
+    <brand>DisplayPro</brand>
+    <category>Peripherals</category>
+    <price currency="JPY">52000</price>
+    <stock>25</stock>
+    <specs>
+      <size>27inch</size>
+      <resolution>4K UHD</resolution>
+      <refresh_rate>60Hz</refresh_rate>
+      <panel>IPS</panel>
+    </specs>
+    <tags>
+      <tag>4k</tag>
+      <tag>ips</tag>
+    </tags>
+  </product>
+
+  <!-- [6] mouse -->
+  <product id="P006" type="mouse" status="active">
+    <name>ErgoClick M2</name>
+    <brand>InputMaster</brand>
+    <category>Peripherals</category>
+    <price currency="JPY">7800</price>
+    <stock>200</stock>
+    <specs>
+      <dpi>400-4000</dpi>
+      <buttons>6</buttons>
+      <connection>Wireless</connection>
+    </specs>
+    <tags>
+      <tag>ergonomic</tag>
+      <tag>wireless</tag>
+    </tags>
+  </product>
+
+  <!-- [2] keyboard -->
+  <product id="P002" type="keyboard" status="active">
+    <name>TypePro MK1</name>
+    <brand>InputMaster</brand>
+    <category>Peripherals</category>
+    <price currency="JPY">14500</price>
+    <stock>85</stock>
+    <specs>
+      <layout>JP109</layout>
+      <switch>Mechanical Blue</switch>
+      <backlight>RGB</backlight>
+      <connection>USB/Bluetooth</connection>
+    </specs>
+    <tags>
+      <tag>mechanical</tag>
+      <tag>rgb</tag>
+    </tags>
+  </product>
+
+  <!-- [8] printer -->
+  <product id="P008" type="printer" status="active">
+    <name>InkJet Pro A4</name>
+    <brand>PrintMaster</brand>
+    <category>Office</category>
+    <price currency="JPY">18000</price>
+    <stock>40</stock>
+    <specs>
+      <type>Inkjet</type>
+      <color>Yes</color>
+      <ppm>15</ppm>
+      <dpi>1200x1200</dpi>
+    </specs>
+    <tags>
+      <tag>color</tag>
+      <tag>wireless</tag>
+    </tags>
+  </product>
+
+</catalog>
